@@ -1,0 +1,11 @@
+// Wellen: ein Funke steckt ruhende Nachbarn an und verglueht dann
+vars:
+n
+c
+
+code:
+n = (pixel(0,-1) == 255) + (pixel(-1,0) == 255) + (pixel(1,0) == 255) + (pixel(0,1) == 255);
+c = pixel(0,0);
+// Den inneren bedingten Ausdruck vorab berechnen, damit vier Speicherzellen genuegen.
+n = n > 0 ? 255 : 0;
+result = c == 0 ? n : c - 51;

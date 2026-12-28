@@ -1,0 +1,3 @@
+LDB 0,0
+NOT
+OUT
