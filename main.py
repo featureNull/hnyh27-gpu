@@ -1,7 +1,9 @@
 """Fenster, Bedienung und LED-Test für das Game of Life auf der Mini-GPU."""
 
+import argparse
 import random
 import sys
+import time
 from pathlib import Path
 
 import pygame
@@ -179,22 +181,27 @@ class App:
         )
 
 
-def main(argv: list[str]) -> None:
+def create_app(waves: bool, led_test: bool, *, luanti: bool = False) -> App:
     app = App()
-    if "--waves" in argv:
+    if waves:
         app.shader = SHADER_FILES[pygame.K_4]
         image = empty_image()
         for x, y in WAVE_SPARKS:
             image[y][x] = 255
         app.set_image(image)
+    elif luanti:
+        app.shader = SHADER_FILES[pygame.K_3]
+    if led_test:
+        app.start_led_test()
+    return app
+
+
+def run_pygame(app: App) -> None:
     pygame.init()
     screen = pygame.display.set_mode((display.WIDTH, display.HEIGHT))
     pygame.display.set_caption("Mini-GPU: Game of Life")
     display.prepare()
     clock = pygame.time.Clock()
-    if "--led-test" in argv:
-        app.start_led_test()
-
     while app.running:
         dt_ms = clock.tick(FPS)
         for event in pygame.event.get():
@@ -209,6 +216,69 @@ def main(argv: list[str]) -> None:
         display.draw_status(screen, app.status_text())
         pygame.display.flip()
     pygame.quit()
+
+
+def run_luanti(
+    origin: tuple[int, int, int] | None, waves: bool, led_test: bool, debug: bool,
+) -> None:
+    from luanti_display import LuantiDisplayError, open_wall
+
+    try:
+        with open_wall(origin, waves) as wall:
+            if debug:
+                pattern = empty_image()
+                for x, y in ((0, 0), (1, 0), (2, 0), (0, 1), (SIZE - 1, SIZE - 1)):
+                    pattern[y][x] = 255
+                print(f"Eckmuster: {wall.draw(pattern)} Blöcke geschrieben.", flush=True)
+                time.sleep(2)
+                test = LedTest()
+                while (levels := test.update(100)) is not None:
+                    changed = wall.draw(levels)
+                    if changed:
+                        print(f"LED-Test: {changed} Blöcke geändert.", flush=True)
+                    time.sleep(0.1)
+                return
+
+            app = create_app(waves, led_test, luanti=True)
+            if not led_test:
+                wall.draw(app.image)
+            print("Luanti-Simulation läuft. Beenden mit Strg+C.", flush=True)
+            previous = time.monotonic()
+            while True:
+                now = time.monotonic()
+                wall.draw(app.update((now - previous) * 1000))
+                previous = now
+                time.sleep(max(0, 1 / 20 - (time.monotonic() - now)))
+    except KeyboardInterrupt:
+        print("\nLuanti-Anzeige beendet.", flush=True)
+    except LuantiDisplayError as error:
+        print(f"Luanti-Anzeige: {error}", file=sys.stderr)
+        sys.exit(1)
+
+
+def main(argv: list[str]) -> None:
+    parser = argparse.ArgumentParser(description="16x16-Anzeige der Mini-GPU")
+    parser.add_argument("--display", choices=("pygame", "luanti"), default="pygame")
+    parser.add_argument("--waves", action="store_true", help="Mit dem Wellen-Shader starten")
+    parser.add_argument("--led-test", action="store_true", help="Mit dem LED-Test starten")
+    parser.add_argument("--debug-display", action="store_true", help="Luanti ohne Shader testen")
+    parser.add_argument(
+        "--luanti-origin", nargs=3, type=int, metavar=("X", "Y", "Z"),
+        help="Luanti-Koordinaten der linken oberen Ecke",
+    )
+    args = parser.parse_args(argv)
+    if args.display == "luanti":
+        if args.debug_display and (args.waves or args.led_test):
+            parser.error("--debug-display kann nicht mit --waves oder --led-test kombiniert werden")
+        origin = None
+        if args.luanti_origin is not None:
+            x, y, z = args.luanti_origin
+            origin = (x, y, z)
+        run_luanti(origin, args.waves, args.led_test, args.debug_display)
+    else:
+        if args.debug_display or args.luanti_origin is not None:
+            parser.error("--debug-display und --luanti-origin benötigen --display luanti")
+        run_pygame(create_app(args.waves, args.led_test))
 
 
 if __name__ == "__main__":

@@ -35,6 +35,49 @@ python tools_screenshots.py  # Screenshots für docs/img neu erzeugen (headless)
 
 In VS Code startet die Debug-Konfiguration **Wellen** direkt den Wellen-Shader.
 
+## Anzeige in Luanti (optional)
+
+Die Mini-GPU kann ihre Frames statt im Pygame-Fenster als 16x16-Blockwand in
+einer lokalen **Minetest Game**-Welt anzeigen. Miney ist in der Installation
+oben enthalten und wird nur für diese Ausgabe verwendet:
+
+```powershell
+miney start --game minetest_game --world gpu-display
+```
+
+Führe den Befehl aus dem Projektordner mit der aktivierten Projektumgebung
+aus. `miney start` richtet beim ersten Start Luanti, den im Python-Paket
+mitgelieferten Miney-Mod und eine lokale Testwelt ein. Lass das
+Luanti-Fenster geöffnet. Ohne `--luanti-origin` baut die Anzeige beim Start
+eine Szene um deine aktuelle Position: eine Graslandschaft, links hinten
+schneebedeckte Berge, rechts das Meer und in der Mitte der Bildschirm mit
+Stahlrahmen. Du wirst davor auf das Gras gestellt und schaust nach Norden
+(größeres Z) direkt auf den Bildschirm; die Tageszeit springt auf Mittag.
+
+```powershell
+python main.py --display luanti --debug-display  # Eckmuster, Laufpunkt, Vollbild
+python main.py --display luanti                  # Game of Life mit Glider
+python main.py --display luanti --waves          # Wellen in sechs Farbstufen
+```
+
+Alternativ unter **Ausführen und Debuggen** in VS Code **Luanti: Display-Debug**
+oder **Luanti: Game of Life** auswählen und F5 drücken. Der Display-Debug lädt
+keinen Shader und beendet sich selbst. Die Simulation läuft bis `Strg+C`;
+die Pygame-Tasten gelten hier nicht. Die Wand bleibt nach dem Beenden stehen.
+Starte nur eine Python-Anzeige gleichzeitig. Beende vor einem Wechsel zum
+Debugger die laufende Anzeige, nicht das Luanti-Fenster.
+
+Die Szene ersetzt bei jedem Start alle Blöcke im Gebiet von etwa 110 Blöcken
+westlich bis 190 östlich und 30 südlich bis 150 nördlich von dir, vom
+Untergrund bis zur Höhe y=300. Ein verschneiter Bergkamm am hinteren Rand und
+das Meer bis zur Sichtweite verdecken das Gelände der Welt dahinter; verwende
+deshalb eine Testwelt. Für einen eigenen
+Standort ohne Szene gib `--luanti-origin X Y Z` an (linke obere Ecke, von der
+Seite mit kleinerem Z aus gesehen). Die Konsole gibt beide Ecken aus. Die
+Fläche muss aus Luft oder den Anzeigeblöcken bestehen; die Ausgabe ersetzt die
+Blöcke auf der Wandfläche. Bei Verbindungsproblemen hilft
+`miney check`; nach der Sitzung stoppt `miney stop` den lokalen Server.
+
 ## Tasten
 
 | Eingabe | Wirkung |

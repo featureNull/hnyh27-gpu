@@ -14,7 +14,7 @@ main()
       display.draw_matrix + draw_status
 ```
 
-Die Anzeige läuft immer mit 60 Bildern pro Sekunde. Generationen laufen davon
+Die Pygame-Anzeige läuft mit 60 Bildern pro Sekunde. Generationen laufen davon
 unabhängig mit 1 bis 60 pro Sekunde: `App.update` sammelt die vergangene Zeit
 und ruft `step()` auf, sobald `1000 / Tempo` ms erreicht sind (höchstens 4
 Schritte pro Bild, damit nach einem Hänger nichts aufholt).
@@ -62,6 +62,18 @@ Der Test umgeht den `Fader` (kein Überblenden). Solange er läuft, ist
 Game of Life pausiert und Tasten ausser Esc sowie Mausklicks werden ignoriert. Danach springt die
 Anzeige ohne Blende zum unveränderten Bild, und die Simulation läuft weiter.
 `python main.py --led-test` startet direkt damit.
+
+## Luanti-Ausgabe
+
+`--display luanti` verwendet dieselben Frames aus `App.update`, ohne ein
+Pygame-Fenster zu öffnen. Es fragt bis zu 20 Frames pro Sekunde ab und sendet
+nach dem ersten Vollbild nur geänderte Blöcke in einem Miney-Aufruf. Für Game
+of Life gilt Schwarz unter 128 und Weiß ab 128; `--waves` rundet auf sechs
+Farbstufen. `--debug-display` überspringt `App` und zeigt stattdessen das
+asymmetrische Eckmuster, den Laufpunkt und kurz eine komplett helle Wand.
+Ohne `--luanti-origin` baut `build_scene` vorher per Lua-VoxelManip eine
+Landschaft mit Bildschirmrahmen und stellt den Spieler davor.
+Einrichtung und Startbefehle stehen in der [README](../README.md#anzeige-in-luanti-optional).
 
 ## Tasten
 
